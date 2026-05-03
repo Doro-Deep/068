@@ -4,6 +4,7 @@ from constants import (
     SCREEN_WIDTH, SCREEN_HEIGHT, WHITE, BLACK, RED, GREEN, YELLOW, GRAY,
     RARITY_COLORS
 )
+from font_utils import get_font
 from character import Player
 from monsters import Monster, ChestMonster
 from items import Gold, HealthPotion, Equipment
@@ -90,6 +91,23 @@ class CombatSystem:
         else:
             self.add_log(message)
 
+    def player_escape(self):
+        if not self.in_combat or self.turn != "player":
+            return False
+
+        escape_chance = 0.4 + (self.player.get_total_speed() - self.current_monster.get_total_speed()) * 0.05
+        escape_chance = max(0.1, min(0.9, escape_chance))
+
+        if random.random() < escape_chance:
+            self.add_log("你成功逃跑了！")
+            self.in_combat = False
+            self.result = None
+            return True
+        else:
+            self.add_log("逃跑失败！")
+            self.turn = "monster"
+            return False
+
     def monster_turn(self):
         if not self.in_combat or self.turn != "monster":
             return
@@ -160,7 +178,7 @@ class CombatSystem:
         pygame.draw.rect(screen, (40, 40, 60), (panel_x, panel_y, panel_width, panel_height))
         pygame.draw.rect(screen, WHITE, (panel_x, panel_y, panel_width, panel_height), 3)
 
-        title_font = pygame.font.Font(None, 36)
+        title_font = get_font(36)
         title = "战斗胜利！" if self.result == True else "战斗失败..." if self.result == False else "战斗中"
         title_color = GREEN if self.result == True else RED if self.result == False else YELLOW
         title_text = title_font.render(title, True, title_color)
@@ -169,7 +187,7 @@ class CombatSystem:
 
         if self.current_monster:
             monster = self.current_monster
-            monster_font = pygame.font.Font(None, 28)
+            monster_font = get_font(28)
             monster_text = monster_font.render(f"敌人: {monster.name}", True, RED)
             monster_hp_text = monster_font.render(
                 f"生命: {monster.current_hp}/{monster.get_total_hp()}", 
@@ -178,7 +196,7 @@ class CombatSystem:
             screen.blit(monster_text, (panel_x + 20, panel_y + 70))
             screen.blit(monster_hp_text, (panel_x + 20, panel_y + 100))
 
-        player_font = pygame.font.Font(None, 28)
+        player_font = get_font(28)
         player_text = player_font.render(f"你 (Lv.{self.player.level})", True, YELLOW)
         player_hp_text = player_font.render(
             f"生命: {self.player.current_hp}/{self.player.get_total_hp()}", 
@@ -187,7 +205,7 @@ class CombatSystem:
         screen.blit(player_text, (panel_x + 20, panel_y + 140))
         screen.blit(player_hp_text, (panel_x + 20, panel_y + 170))
 
-        log_font = pygame.font.Font(None, 22)
+        log_font = get_font(22)
         log_y = panel_y + 210
         log_rect_height = panel_height - 280
 
@@ -199,10 +217,11 @@ class CombatSystem:
             screen.blit(log_text, (panel_x + 30, log_y + 10 + i * 25))
 
         if self.in_combat and self.turn == "player":
-            button_font = pygame.font.Font(None, 28)
+            button_font = get_font(24)
             
-            attack_button = pygame.Rect(panel_x + 40, panel_y + panel_height - 60, 140, 40)
-            potion_button = pygame.Rect(panel_x + panel_width - 180, panel_y + panel_height - 60, 140, 40)
+            attack_button = pygame.Rect(panel_x + 30, panel_y + panel_height - 60, 110, 40)
+            potion_button = pygame.Rect(panel_x + panel_width // 2 - 55, panel_y + panel_height - 60, 110, 40)
+            escape_button = pygame.Rect(panel_x + panel_width - 140, panel_y + panel_height - 60, 110, 40)
             
             pygame.draw.rect(screen, (60, 60, 100), attack_button)
             pygame.draw.rect(screen, WHITE, attack_button, 2)
@@ -216,8 +235,14 @@ class CombatSystem:
             potion_rect = potion_text.get_rect(center=potion_button.center)
             screen.blit(potion_text, potion_rect)
 
+            pygame.draw.rect(screen, (100, 80, 60), escape_button)
+            pygame.draw.rect(screen, WHITE, escape_button, 2)
+            escape_text = button_font.render("逃跑 [E]", True, WHITE)
+            escape_rect = escape_text.get_rect(center=escape_button.center)
+            screen.blit(escape_text, escape_rect)
+
         elif self.result is not None:
-            button_font = pygame.font.Font(None, 28)
+            button_font = get_font(28)
             continue_button = pygame.Rect(panel_x + panel_width // 2 - 70, panel_y + panel_height - 60, 140, 40)
             
             pygame.draw.rect(screen, (60, 60, 100), continue_button)
@@ -243,12 +268,12 @@ class GameOverScreen:
         pygame.draw.rect(overlay, (0, 0, 0, 230), (0, 0, SCREEN_WIDTH, SCREEN_HEIGHT))
         screen.blit(overlay, (0, 0))
 
-        title_font = pygame.font.Font(None, 64)
+        title_font = get_font(64)
         title_text = title_font.render("游戏结束", True, RED)
         title_rect = title_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 3))
         screen.blit(title_text, title_rect)
 
-        stats_font = pygame.font.Font(None, 32)
+        stats_font = get_font(32)
         stats = [
             f"等级: Lv.{self.player.level}",
             f"击杀数: {self.player.kills}",
@@ -260,7 +285,7 @@ class GameOverScreen:
             stat_rect = stat_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT // 2 + i * 40))
             screen.blit(stat_text, stat_rect)
 
-        restart_font = pygame.font.Font(None, 28)
+        restart_font = get_font(28)
         restart_text = restart_font.render("按 R 重新开始", True, YELLOW)
         restart_rect = restart_text.get_rect(center=(SCREEN_WIDTH // 2, SCREEN_HEIGHT * 2 // 3))
         screen.blit(restart_text, restart_rect)

@@ -3,15 +3,16 @@ from constants import (
     SCREEN_WIDTH, SCREEN_HEIGHT, WHITE, BLACK, RED, GREEN, YELLOW,
     GRAY, DARK_GRAY, GOLD, PURPLE, RARITY_COLORS, RARITY_NAMES
 )
+from font_utils import get_font
 from items import Equipment, HealthPotion, Gold, WEAPON_SLOT, ARMOR_SLOT, ACCESSORY_SLOT
 
 
 class HUD:
     def __init__(self, player):
         self.player = player
-        self.font_small = pygame.font.Font(None, 20)
-        self.font_medium = pygame.font.Font(None, 24)
-        self.font_large = pygame.font.Font(None, 32)
+        self.font_small = get_font(20)
+        self.font_medium = get_font(24)
+        self.font_large = get_font(32)
 
     def draw(self, screen):
         self._draw_health_bar(screen)
@@ -115,9 +116,9 @@ class InventoryUI:
         self.player = player
         self.visible = False
         self.selected_item = None
-        self.font_small = pygame.font.Font(None, 20)
-        self.font_medium = pygame.font.Font(None, 24)
-        self.font_large = pygame.font.Font(None, 32)
+        self.font_small = get_font(20)
+        self.font_medium = get_font(24)
+        self.font_large = get_font(32)
 
     def toggle(self):
         self.visible = not self.visible
@@ -249,9 +250,9 @@ class InventoryUI:
 class HelpUI:
     def __init__(self):
         self.visible = False
-        self.font_small = pygame.font.Font(None, 20)
-        self.font_medium = pygame.font.Font(None, 28)
-        self.font_large = pygame.font.Font(None, 36)
+        self.font_small = get_font(20)
+        self.font_medium = get_font(28)
+        self.font_large = get_font(36)
 
     def toggle(self):
         self.visible = not self.visible

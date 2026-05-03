@@ -6,6 +6,7 @@ from constants import (
     CHEST_MONSTER_HP, CHEST_MONSTER_ATK, CHEST_MONSTER_DEF, CHEST_MONSTER_EXP, CHEST_MONSTER_GOLD,
     TILE_SIZE, GREEN, WHITE, GRAY, BROWN, RED, DARK_GRAY
 )
+from font_utils import get_font
 from character import Character
 from items import Gold, HealthPotion, generate_random_equipment
 
@@ -43,7 +44,7 @@ class Monster(Character):
         center_x = rect.centerx
         center_y = rect.centery
         
-        font = pygame.font.Font(None, 14)
+        font = get_font(14)
         text = font.render(self.get_icon(), True, WHITE)
         text_rect = text.get_rect(center=(center_x, center_y))
         screen.blit(text, text_rect)
@@ -147,7 +148,7 @@ class ChestMonster(Monster):
             center_x = rect.centerx
             center_y = rect.centery
             
-            font = pygame.font.Font(None, 14)
+            font = get_font(14)
             text = font.render("箱", True, WHITE)
             text_rect = text.get_rect(center=(center_x, center_y))
             screen.blit(text, text_rect)

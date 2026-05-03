@@ -5,6 +5,7 @@ from constants import (
     PLAYER_EXP_TO_LEVEL, PLAYER_EXP_MULTIPLIER,
     TILE_SIZE, WHITE, BLACK, YELLOW, GREEN, RED, BLUE, GRAY, DARK_GRAY
 )
+from font_utils import get_font
 from items import Equipment, HealthPotion, WEAPON_SLOT, ARMOR_SLOT, ACCESSORY_SLOT
 
 
@@ -178,7 +179,7 @@ class Player(Character):
         pygame.draw.circle(screen, YELLOW, (center_x, center_y - 5), 10)
         pygame.draw.rect(screen, YELLOW, (center_x - 6, center_y + 2, 12, 12))
         
-        font = pygame.font.Font(None, 14)
+        font = get_font(14)
         text = font.render("勇", True, BLACK)
         text_rect = text.get_rect(center=(center_x, center_y))
         screen.blit(text, text_rect)

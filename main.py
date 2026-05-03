@@ -4,6 +4,7 @@ import random
 from constants import (
     SCREEN_WIDTH, SCREEN_HEIGHT, FPS, WHITE, BLACK, TILE_SIZE
 )
+from font_utils import get_font
 from character import Player
 from dungeon import Dungeon
 from monsters import generate_monsters_in_room, Monster, ChestMonster
@@ -21,9 +22,9 @@ class Game:
         self.running = True
         self.paused = False
 
-        self.font_small = pygame.font.Font(None, 20)
-        self.font_medium = pygame.font.Font(None, 28)
-        self.font_large = pygame.font.Font(None, 48)
+        self.font_small = get_font(20)
+        self.font_medium = get_font(28)
+        self.font_large = get_font(48)
 
         self.new_game()
 
@@ -100,10 +101,22 @@ class Game:
                         self.check_inventory_shortcuts(event)
 
     def handle_combat_input(self, event):
+        if event.key == pygame.K_a or event.key == pygame.K_e or event.key == pygame.K_p:
+            if self.combat.turn != "player" or not self.combat.in_combat:
+                return
+
         if event.key == pygame.K_a:
             self.combat.player_attack()
+        elif event.key == pygame.K_e:
+            escaped = self.combat.player_escape()
+            if escaped:
+                self.show_message("成功逃离了战斗！")
         elif event.key == pygame.K_p:
             self.combat.player_use_potion()
+        elif event.key == pygame.K_i:
+            self.inventory_ui.toggle()
+        elif event.key == pygame.K_h:
+            self.help_ui.toggle()
         elif event.key == pygame.K_SPACE and self.combat.result is not None:
             if self.combat.result == False:
                 self.game_over.show()
