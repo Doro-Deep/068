@@ -3,7 +3,7 @@ import pygame
 from constants import (
     PLAYER_BASE_HP, PLAYER_BASE_ATK, PLAYER_BASE_DEF, PLAYER_BASE_SPEED,
     PLAYER_EXP_TO_LEVEL, PLAYER_EXP_MULTIPLIER,
-    TILE_SIZE, WHITE, YELLOW, GREEN, RED, BLUE
+    TILE_SIZE, WHITE, BLACK, YELLOW, GREEN, RED, BLUE, GRAY, DARK_GRAY
 )
 from items import Equipment, HealthPotion, WEAPON_SLOT, ARMOR_SLOT, ACCESSORY_SLOT
 
@@ -192,7 +192,11 @@ class Player(Character):
         
         pygame.draw.rect(screen, DARK_GRAY, (bar_x, bar_y, bar_width, bar_height))
         
-        hp_ratio = self.current_hp / self.get_total_hp()
+        max_hp = self.get_total_hp()
+        if max_hp <= 0:
+            return
+            
+        hp_ratio = self.current_hp / max_hp
         fill_width = int(bar_width * hp_ratio)
         
         if hp_ratio > 0.5:

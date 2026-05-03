@@ -108,10 +108,11 @@ class Game:
             if self.combat.result == False:
                 self.game_over.show()
             else:
-                for i, monster in enumerate(self.monsters):
-                    if not monster.is_alive():
-                        self.monsters.pop(i)
-                        break
+                if self.combat.current_monster is not None:
+                    try:
+                        self.monsters.remove(self.combat.current_monster)
+                    except ValueError:
+                        pass
                 self.combat = CombatSystem(self.player)
                 self.show_message("战斗胜利！继续探索吧。")
 
@@ -177,7 +178,11 @@ class Game:
         else:
             self.update_camera()
 
+            combat_triggered = False
             for monster in self.monsters:
+                if combat_triggered:
+                    break
+                    
                 if isinstance(monster, ChestMonster):
                     continue
                     
@@ -188,11 +193,15 @@ class Game:
                         dx = 1 if self.player.x > monster.x else (-1 if self.player.x < monster.x else 0)
                         dy = 1 if self.player.y > monster.y else (-1 if self.player.y < monster.y else 0)
                         
+                        moved = False
+                        
                         if dx != 0:
                             new_x = monster.x + dx
                             new_y = monster.y
                             if new_x == self.player.x and new_y == self.player.y:
                                 self.combat.start_combat(monster)
+                                combat_triggered = True
+                                break
                             elif self.dungeon.is_walkable(new_x, new_y):
                                 blocked = False
                                 for m in self.monsters:
@@ -201,11 +210,15 @@ class Game:
                                         break
                                 if not blocked:
                                     monster.x = new_x
-                        if dy != 0:
+                                    moved = True
+                        
+                        if not combat_triggered and dy != 0:
                             new_x = monster.x
                             new_y = monster.y + dy
                             if new_x == self.player.x and new_y == self.player.y:
                                 self.combat.start_combat(monster)
+                                combat_triggered = True
+                                break
                             elif self.dungeon.is_walkable(new_x, new_y):
                                 blocked = False
                                 for m in self.monsters:

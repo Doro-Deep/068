@@ -28,6 +28,10 @@ class HUD:
         player = self.player
         current_hp = player.current_hp
         max_hp = player.get_total_hp()
+        
+        if max_hp <= 0:
+            return
+            
         hp_ratio = current_hp / max_hp
 
         pygame.draw.rect(screen, DARK_GRAY, (bar_x, bar_y, bar_width, bar_height))
@@ -56,6 +60,11 @@ class HUD:
         player = self.player
         current_exp = player.exp
         exp_to_next = player.exp_to_next
+        
+        if exp_to_next <= 0:
+            exp_to_next = 1
+            current_exp = 0
+            
         exp_ratio = current_exp / exp_to_next
 
         pygame.draw.rect(screen, DARK_GRAY, (bar_x, bar_y, bar_width, bar_height))

@@ -60,7 +60,11 @@ class Monster(Character):
         
         pygame.draw.rect(screen, DARK_GRAY, (bar_x, bar_y, bar_width, bar_height))
         
-        hp_ratio = self.current_hp / self.get_total_hp()
+        max_hp = self.get_total_hp()
+        if max_hp <= 0:
+            return
+            
+        hp_ratio = self.current_hp / max_hp
         fill_width = int(bar_width * hp_ratio)
         
         pygame.draw.rect(screen, RED, (bar_x, bar_y, fill_width, bar_height))
