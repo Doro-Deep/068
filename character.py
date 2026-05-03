@@ -34,7 +34,7 @@ class Character:
         return self.base_speed
 
     def take_damage(self, damage):
-        actual_damage = max(1, damage - self.get_total_def())
+        actual_damage = max(1, damage)
         self.current_hp -= actual_damage
         if self.current_hp <= 0:
             self.current_hp = 0
